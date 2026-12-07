@@ -93,7 +93,6 @@ jobs:
             mingw-w64-x86_64-glib2
             mingw-w64-x86_64-gnutls
             mingw-w64-x86_64-libgcrypt
-            mingw-w64-x86_64-enchant
 
       - name: Build Claws SDK
         run: PREFIX="$PWD/.claws-sdk" bash ci/build-claws-sdk.sh
@@ -163,6 +162,7 @@ jobs:
     permissions:
       issues: write
     env:
+      GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
       NEW_VERSION: ${{ needs.check.outputs.new_version }}
     steps:
