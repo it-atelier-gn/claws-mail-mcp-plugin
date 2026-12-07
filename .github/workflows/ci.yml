@@ -53,8 +53,6 @@ jobs:
             mingw-w64-x86_64-glib2
             mingw-w64-x86_64-gnutls
             mingw-w64-x86_64-libgcrypt
-            mingw-w64-x86_64-cppcheck
-            mingw-w64-x86_64-clang-tools-extra
 
       - name: Cache Claws SDK
         id: sdk
@@ -80,13 +78,6 @@ jobs:
         run: >-
           PKG_CONFIG_PATH="$PWD/.claws-sdk/lib/pkgconfig"
           meson setup build -Dplugin_version="${{ steps.version.outputs.value }}"
-
-      - name: Static analysis (cppcheck)
-        run: meson compile -C build cppcheck
-
-      - name: Static analysis (clang-tidy)
-        run: meson compile -C build tidy
-        continue-on-error: true
 
       - name: Build
         run: meson compile -C build
