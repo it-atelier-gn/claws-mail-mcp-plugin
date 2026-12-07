@@ -22,6 +22,36 @@ curl -fSL "$url" -o claws.tar.xz
 tar xf claws.tar.xz
 cd "claws-mail-${CLAWS_VERSION}"
 
+case "$(uname -s)" in
+MINGW*|MSYS*)
+	cat > "$work/memmem.h" <<'EOF'
+#include <stddef.h>
+void *memmem(const void *haystack, size_t haystacklen, const void *needle, size_t needlelen);
+EOF
+	cat > "$work/memmem.c" <<'EOF'
+#include <string.h>
+#include "memmem.h"
+void *memmem(const void *haystack, size_t haystacklen, const void *needle, size_t needlelen)
+{
+	const char *h = haystack;
+	size_t i;
+	if (needlelen == 0)
+		return (void *)h;
+	if (haystacklen < needlelen)
+		return NULL;
+	for (i = 0; i + needlelen <= haystacklen; i++)
+		if (h[i] == *(const char *)needle && memcmp(h + i, needle, needlelen) == 0)
+			return (void *)(h + i);
+	return NULL;
+}
+EOF
+	gcc -O2 -c "$work/memmem.c" -o "$work/memmem.o"
+	ar rcs "$work/libmemmem.a" "$work/memmem.o"
+	export CFLAGS="-include $work/memmem.h ${CFLAGS:-}"
+	export LIBS="-L$work -lmemmem ${LIBS:-}"
+	;;
+esac
+
 export CFLAGS="-D_POSIX_THREAD_SAFE_FUNCTIONS \
   -Wno-error=implicit-function-declaration \
   -Wno-error=incompatible-pointer-types \
